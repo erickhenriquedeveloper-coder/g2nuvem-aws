@@ -4396,12 +4396,27 @@ a.stop-card:hover .stop-go {
     var patent = final ? (ratio >= .95 ? 'Arquiteto de Dados Sênior' : ratio >= .85 ? 'Arquiteto de Dados' : ratio >= .70 ? 'Arquiteto Iniciante' : ratio >= .50 ? 'Explorador de Dados' : 'Aprendiz da Nuvem') : '';
     return { pontos: points, status: final ? 'finalizado' : 'em andamento', patente: patent, finalizou_em: final ? new Date().toISOString() : '', acertos: hits, tentativas: attempts };
   }
+  var pending = null, timer = null;
+  function send(query) {
+    var url = ENDPOINT + '?' + query;
+    try { if (navigator.sendBeacon && navigator.sendBeacon(url)) return; } catch (e) {}
+    try { var beacon = new Image(); beacon.src = url; } catch (e) { /* o progresso local continua funcionando */ }
+  }
+  var last = null, repeats = 0;
+  function flush() { if (timer) { clearTimeout(timer); timer = null; } if (pending) { var q = pending; pending = null; last = q; repeats = 3; send(q); } }
+  // Reenvia o último progresso algumas vezes: se o Google recusar um envio com muita gente ao mesmo tempo, o próximo corrige.
+  setInterval(function () { if (last && repeats > 0 && !pending) { repeats -= 1; send(last); } }, 20000);
   function sync() {
     var participant = name(); if (!participant) return;
     var data = snapshot();
-    var body = new URLSearchParams({ nome: participant, pontos: String(data.pontos), status: data.status, patente: data.patente, finalizou_em: data.finalizou_em, acessou_desafios: 'sim', acertos: String(data.acertos), tentativas: String(data.tentativas) });
-    try { var beacon = new Image(); beacon.src = ENDPOINT + '?action=sync&' + body.toString() + '&t=' + Date.now(); } catch (e) { /* o progresso local continua funcionando */ }
+    var body = new URLSearchParams({ action: 'sync', nome: participant, pontos: String(data.pontos), status: data.status, patente: data.patente, finalizou_em: data.finalizou_em, acessou_desafios: 'sim', acertos: String(data.acertos), tentativas: String(data.tentativas), t: String(Date.now()) });
+    // Junta vários salvamentos seguidos em um só envio, para o Google não recusar por excesso de pedidos.
+    pending = body.toString();
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(flush, 1500);
   }
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
   function addNameModal() {
     if (name() || document.getElementById('g2-name-modal')) { sync(); return; }
     var style = document.createElement('style');
