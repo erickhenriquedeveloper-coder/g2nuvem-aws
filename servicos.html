@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>G2 Nuvem — AWS na prática</title>
+  <style>
+    :root{--navy:#232f3e;--orange:#ff9900;--ink:#172033;--muted:#5c6878;--line:#e4eaf0;--bg:#f6f8fb}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif}
+    header{background:var(--navy);color:#fff;padding:56px 7vw 48px}header small{color:#ffb84d;font-weight:700;letter-spacing:.12em;text-transform:uppercase}h1{max-width:760px;margin:12px 0 10px;font-size:clamp(2.2rem,5vw,4.6rem);line-height:1.02}header p{max-width:680px;margin:0;color:#dce5ef;font-size:1.1rem}
+    main{max-width:1120px;margin:0 auto;padding:42px 7vw 64px}h2{margin:0 0 22px;font-size:1.8rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.card{display:block;padding:22px;background:#fff;border:1px solid var(--line);border-radius:16px;color:var(--navy);text-decoration:none;box-shadow:0 8px 24px #232f3e0c;transition:transform .2s,box-shadow .2s,border-color .2s}.card:hover,.card:focus-visible{transform:translateY(-3px);border-color:var(--orange);box-shadow:0 14px 30px #232f3e18;outline:none}.card strong{display:block;font-size:1.05rem}.card span{display:block;margin-top:6px;color:var(--muted);font-size:.9rem}footer{padding:24px 7vw;color:var(--muted);border-top:1px solid var(--line);font-size:.9rem}
+  </style>
+</head>
+<body>
+  <header>
+    <small>Grupo G2 · Nuvem</small>
+    <h1>AWS na prática</h1>
+    <p>Explore os serviços de armazenamento, bancos de dados e análise de dados apresentados pelo Grupo G2.</p>
+  </header>
+  <main>
+    <h2>Escolha um serviço</h2>
+    <nav class="grid" aria-label="Serviços AWS">
+      <a class="card" href="s3.html"><strong>Amazon S3</strong></a>
+      <a class="card" href="ebs.html"><strong>Amazon EBS</strong></a>
+      <a class="card" href="efs.html"><strong>Amazon EFS</strong></a>
+      <a class="card" href="glacier.html"><strong>Amazon S3 Glacier</strong></a>
+      <a class="card" href="storage-gateway.html"><strong>Storage Gateway</strong></a>
+      <a class="card" href="transfer.html"><strong>AWS Transfer Family</strong></a>
+      <a class="card" href="rds.html"><strong>Amazon RDS</strong></a>
+      <a class="card" href="aurora.html"><strong>Amazon Aurora</strong></a>
+      <a class="card" href="dynamodb.html"><strong>Amazon DynamoDB</strong></a>
+      <a class="card" href="emr.html"><strong>Amazon EMR</strong></a>
+      <a class="card" href="athena.html"><strong>Amazon Athena</strong></a>
+      <a class="card" href="redshift.html"><strong>Amazon Redshift</strong></a>
+    </nav>
+  </main>
+  <footer>Conteúdo baseado na apresentação do Grupo G2.</footer>
+</body>
+</html>
