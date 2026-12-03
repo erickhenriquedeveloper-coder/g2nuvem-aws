@@ -4379,7 +4379,7 @@ a.stop-card:hover .stop-go {
   var STORAGE_KEY = 'g2-nuvem-praticando-v2';
 
   function cleanName(value) {
-    return String(value || '').trim().replace(/[^\\p{L}\\p{M}\\s'’-]/gu, '').replace(/\\s+/g, ' ').slice(0, 40);
+    return String(value || '').trim().replace(/[^\p{L}\p{M}\s'’-]/gu, '').replace(/\s+/g, ' ').slice(0, 40);
   }
   function name() { try { return cleanName(localStorage.getItem(NAME_KEY)); } catch (e) { return ''; } }
   function progress() {
@@ -4414,7 +4414,7 @@ a.stop-card:hover .stop-go {
     modal.querySelector('form').addEventListener('submit', function (event) { event.preventDefault(); var value = cleanName(input.value); if (!value) { input.focus(); return; } try { localStorage.setItem(NAME_KEY, value); } catch (e) {} modal.remove(); sync(); });
   }
   window.addEventListener('g2-progress-saved', sync);
-  window.addEventListener('load', function () { if (document.body.getAttribute('data-page') === 'journey') addNameModal(); else { sync(); var input = document.getElementById('first-name'); if (input) input.addEventListener('input', function () { try { localStorage.setItem(NAME_KEY, cleanName(input.value)); } catch (e) {} sync(); }); } });
+  window.addEventListener('load', function () { if (['journey', 'level'].indexOf(document.body.getAttribute('data-page')) !== -1) addNameModal(); else { sync(); var input = document.getElementById('first-name'); if (input) input.addEventListener('input', function () { try { localStorage.setItem(NAME_KEY, cleanName(input.value)); } catch (e) {} sync(); }); } });
 })();
 </script>
 
