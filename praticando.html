@@ -4430,12 +4430,39 @@ a.stop-card:hover .stop-go {
     modal.innerHTML = '<form class="g2-name-card"><h2>Antes de começar</h2><p>Digite seu nome para acompanhar seu progresso e aparecer no ranking da apresentação.</p><label for="g2-participant-name">Seu nome</label><input id="g2-participant-name" maxlength="40" autocomplete="name" required placeholder="Digite seu nome completo"><button type="submit">Começar os desafios</button><small>Seu nome será usado no cartão de conquista e no dashboard.</small></form>';
     document.body.appendChild(modal);
     var input = modal.querySelector('input'); input.focus();
-    modal.querySelector('form').addEventListener('submit', function (event) { event.preventDefault(); var value = cleanName(input.value); if (!value) { input.focus(); return; } try { localStorage.setItem(NAME_KEY, value); } catch (e) {} modal.remove(); sync(); });
+    var btn = modal.querySelector('button'), msg = document.createElement('small'); msg.style.cssText = 'color:#c0392b;font-weight:700;font-size:13px;display:none'; input.insertAdjacentElement('afterend', msg);
+    function showMsg(t) { msg.textContent = t; msg.style.display = t ? 'block' : 'none'; }
+    input.addEventListener('input', function () { showMsg(''); });
+    // Pergunta à planilha se o nome já existe (JSONP). Se a planilha não responder, deixa seguir para não travar ninguém.
+    function checkName(value, done) {
+      var cb = 'g2NameCheck' + Date.now(), s = document.createElement('script'), ended = false;
+      function end(r) { if (ended) return; ended = true; clearTimeout(guard); try { delete window[cb]; } catch (e) {} s.remove(); done(r); }
+      var guard = setTimeout(function () { end(null); }, 8000);
+      window[cb] = function (data) { end(data && typeof data.exists === 'boolean' ? data.exists : null); };
+      s.onerror = function () { end(null); };
+      s.src = ENDPOINT + '?action=checkName&nome=' + encodeURIComponent(value) + '&callback=' + cb + '&t=' + Date.now();
+      document.body.appendChild(s);
+    }
+    modal.querySelector('form').addEventListener('submit', function (event) { event.preventDefault(); var value = cleanName(input.value); if (!value) { input.focus(); return; } if (btn.disabled) return;
+      btn.disabled = true; var label = btn.textContent; btn.textContent = 'Verificando nome...'; showMsg('');
+      checkName(value, function (exists) { btn.disabled = false; btn.textContent = label;
+        if (exists === true) { showMsg('Esse nome já está sendo usado. Escolha outro, por exemplo com o sobrenome.'); input.focus(); return; }
+        try { localStorage.setItem(NAME_KEY, value); } catch (e) {} modal.remove(); sync(); });
+    });
   }
   window.addEventListener('g2-progress-saved', sync);
   window.addEventListener('load', function () { if (['journey', 'level'].indexOf(document.body.getAttribute('data-page')) !== -1) addNameModal(); else { sync(); var input = document.getElementById('first-name'); if (input) input.addEventListener('input', function () { try { localStorage.setItem(NAME_KEY, cleanName(input.value)); } catch (e) {} sync(); }); } });
 })();
 </script>
 
+<style>
+/* Ajustes mobile: linha verde da trilha alinhada à esquerda, junto das bolinhas. */
+@media (max-width: 900px) {
+  .stop-done::after { left: 1.3rem !important; }
+}
+@media (max-width: 650px) {
+  .pr-btn[href="conclusao.html"] { display: flex; width: 100%; justify-content: center; margin: 0 0 1rem; }
+}
+</style>
 </body>
 </html>

@@ -4054,5 +4054,13 @@ img, svg, video { max-width: 100%; }
 })();
 </script>
 
+<style>
+/* Ajustes mobile: tela final com os cards empilhados. */
+@media (max-width: 760px) {
+  .completion-layout { grid-template-columns: 1fr !important; }
+  .share-card h2 { font-size: 2rem; overflow-wrap: anywhere; }
+  .completion-heading h1 { font-size: 2rem; line-height: 1.1; }
+}
+</style>
 </body>
 </html>

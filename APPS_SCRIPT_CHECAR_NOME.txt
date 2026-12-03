@@ -1,0 +1,28 @@
+COLE ISTO NO SEU APPS SCRIPT (Extensões > Apps Script na planilha)
+
+1) Coloque esta linha como a PRIMEIRA linha dentro da sua função doGet(e):
+
+  if (e && e.parameter && e.parameter.action === 'checkName') return checarNome_(e);
+
+2) Cole esta função no final do arquivo:
+
+function checarNome_(e) {
+  var nome = String(e.parameter.nome || '').trim().toLowerCase();
+  var existe = false;
+  var abas = SpreadsheetApp.getActiveSpreadsheet().getSheets();
+  for (var a = 0; a < abas.length && !existe; a++) {
+    var dados = abas[a].getDataRange().getValues();
+    if (!dados.length) continue;
+    var col = dados[0].map(function (h) { return String(h).trim().toLowerCase(); }).indexOf('nome');
+    if (col === -1) continue;
+    for (var i = 1; i < dados.length; i++) {
+      if (String(dados[i][col]).trim().toLowerCase() === nome) { existe = true; break; }
+    }
+  }
+  var cb = String(e.parameter.callback || 'callback').replace(/[^\w$.]/g, '');
+  return ContentService.createTextOutput(cb + '(' + JSON.stringify({ exists: existe }) + ')')
+    .setMimeType(ContentService.MimeType.JAVASCRIPT);
+}
+
+3) Clique em Implantar > Gerenciar implantações > editar (lápis) > Versão: Nova versão > Implantar.
+   (Mantenha o mesmo link, não crie uma implantação nova.)
