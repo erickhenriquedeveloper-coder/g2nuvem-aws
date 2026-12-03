@@ -3139,8 +3139,7 @@ a.stop-card:hover .stop-go {
   }
 
   function normalizeFirstName(value) {
-    var first = String(value || "").trim().split(/\s+/u)[0] || "";
-    return first.replace(/[^\p{L}\p{M}'’-]/gu, "").slice(0, 30);
+    return String(value || "").trim().replace(/[^\p{L}\p{M}\s'’-]/gu, "").replace(/\s+/gu, " ").slice(0, 40);
   }
 
   function formatShareResult(name) {
@@ -4680,5 +4679,53 @@ a.stop-card:hover .stop-go {
 })((window.G2 = window.G2 || {}));
 
 </script>
+<script>
+/* Identificação do participante e sincronização com o Google Planilhas. */
+(function () {
+  'use strict';
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxQ-tote7D_bsG5ceyytkDArZFMt50X55v0bg5DgbBIcMPh5q3W91oL11CzgmaAQZJo/exec';
+  var NAME_KEY = 'g2-nuvem-nome';
+  var STORAGE_KEY = 'g2-nuvem-praticando-v2';
+
+  function cleanName(value) {
+    return String(value || '').trim().replace(/[^\\p{L}\\p{M}\\s'’-]/gu, '').replace(/\\s+/g, ' ').slice(0, 40);
+  }
+  function name() { try { return cleanName(localStorage.getItem(NAME_KEY)); } catch (e) { return ''; } }
+  function progress() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"levels":{}}'); } catch (e) { return { levels: {} }; }
+  }
+  function snapshot() {
+    var p = progress(), levels = Object.keys(p.levels || {}).map(function (k) { return p.levels[k]; });
+    var total = 15, resolved = levels.filter(function (l) { return l && (l.completed || (l.failed && l.correctionCompleted)); }).length;
+    var points = levels.reduce(function (sum, l) { return sum + Math.max(0, Number(l.scoreEarned || 0)); }, 0);
+    var attempts = levels.reduce(function (sum, l) { return sum + Number(l.attemptsUsed || 0); }, 0);
+    var hits = levels.filter(function (l) { return l && l.completed; }).length;
+    var final = resolved >= total;
+    var ratio = total ? points / (total * 100) : 0;
+    var patent = final ? (ratio >= .95 ? 'Arquiteto de Dados Sênior' : ratio >= .85 ? 'Arquiteto de Dados' : ratio >= .70 ? 'Arquiteto Iniciante' : ratio >= .50 ? 'Explorador de Dados' : 'Aprendiz da Nuvem') : '';
+    return { pontos: points, status: final ? 'finalizado' : 'em andamento', patente: patent, finalizou_em: final ? new Date().toISOString() : '', acertos: hits, tentativas: attempts };
+  }
+  function sync() {
+    var participant = name(); if (!participant) return;
+    var data = snapshot();
+    var body = new URLSearchParams({ nome: participant, pontos: String(data.pontos), status: data.status, patente: data.patente, finalizou_em: data.finalizou_em, acessou_desafios: 'sim', acertos: String(data.acertos), tentativas: String(data.tentativas) });
+    try { var beacon = new Image(); beacon.src = ENDPOINT + '?action=sync&' + body.toString() + '&t=' + Date.now(); } catch (e) { /* o progresso local continua funcionando */ }
+  }
+  function addNameModal() {
+    if (name() || document.getElementById('g2-name-modal')) { sync(); return; }
+    var style = document.createElement('style');
+    style.textContent = '#g2-name-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(23,41,75,.72);backdrop-filter:blur(6px)}#g2-name-modal .g2-name-card{width:min(100%,460px);padding:32px;border-radius:24px;background:#fff;box-shadow:0 26px 70px rgba(10,24,52,.28);text-align:center}#g2-name-modal h2{margin:0 0 10px;color:#17294b;font:800 25px/1.15 Sora,system-ui,sans-serif}#g2-name-modal p{margin:0 0 22px;color:#6d7d96;font:500 14px/1.55 system-ui,sans-serif}#g2-name-modal label{display:block;margin-bottom:8px;color:#17294b;text-align:left;font:800 12px system-ui,sans-serif}#g2-name-modal input{width:100%;padding:14px 15px;border:1px solid #dbe3f0;border-radius:12px;outline:0;font-size:16px}#g2-name-modal input:focus{border-color:#ed922d;box-shadow:0 0 0 4px rgba(237,146,45,.15)}#g2-name-modal button{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:#ed922d;color:#17294b;font-weight:850;cursor:pointer}#g2-name-modal small{display:block;margin-top:9px;color:#8a98aa;font-size:11px}';
+    document.head.appendChild(style);
+    var modal = document.createElement('div'); modal.id = 'g2-name-modal';
+    modal.innerHTML = '<form class="g2-name-card"><h2>Antes de começar</h2><p>Digite seu nome para acompanhar seu progresso e aparecer no ranking da apresentação.</p><label for="g2-participant-name">Seu nome</label><input id="g2-participant-name" maxlength="40" autocomplete="name" required placeholder="Digite seu nome completo"><button type="submit">Começar os desafios</button><small>Seu nome será usado no cartão de conquista e no dashboard.</small></form>';
+    document.body.appendChild(modal);
+    var input = modal.querySelector('input'); input.focus();
+    modal.querySelector('form').addEventListener('submit', function (event) { event.preventDefault(); var value = cleanName(input.value); if (!value) { input.focus(); return; } try { localStorage.setItem(NAME_KEY, value); } catch (e) {} modal.remove(); sync(); });
+  }
+  window.addEventListener('g2-progress-saved', sync);
+  window.addEventListener('load', function () { if (document.body.getAttribute('data-page') === 'journey') addNameModal(); else { sync(); var input = document.getElementById('first-name'); if (input) input.addEventListener('input', function () { try { localStorage.setItem(NAME_KEY, cleanName(input.value)); } catch (e) {} sync(); }); } });
+})();
+</script>
+
 </body>
 </html>
