@@ -1394,6 +1394,18 @@ dialog.alert-dialog::backdrop { background: rgb(0 0 0 / .8); animation: fadeIn 1
   border-left: 3px dashed var(--primary);
   opacity: 0.5;
 }
+/* O trecho que sai de um desafio concluído acompanha o estado verde do card. */
+.stop-done::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: calc(50% + 1.3rem);
+  bottom: -0.6rem;
+  transform: translateX(-50%);
+  border-left: 3px dashed var(--success);
+  opacity: 0.8;
+}
 .stop {
   position: relative;
   display: flex;
@@ -2564,6 +2576,12 @@ a.stop-card:hover .stop-go {
   margin: 0;
   font-size: 0.82rem;
   color: var(--muted-foreground);
+}
+.ch-options-head .ch-score-rules {
+  flex-basis: 100%;
+  font-size: 0.78rem;
+  color: var(--success-strong);
+  font-weight: 700;
 }
 .ch-option-list {
   list-style: none;
@@ -3774,7 +3792,7 @@ a.stop-card:hover .stop-go {
     var base = baseScore == null ? 100 : baseScore;
     return Math.max(
       0,
-      base - Math.max(0, Math.floor(attempt)) * ERROR_PENALTY - Math.max(0, hintsUsed) * HINT_PENALTY
+      base - Math.max(0, Math.floor(attempt) - 1) * ERROR_PENALTY - Math.max(0, hintsUsed) * HINT_PENALTY
     );
   }
 
@@ -3788,8 +3806,8 @@ a.stop-card:hover .stop-go {
       completed: false,
       failed: false,
       correctionCompleted: false,
-      scoreEarned: score,
-      bestScore: score,
+      scoreEarned: 0,
+      bestScore: 0,
       wrongChoices: []
     };
   }
@@ -3829,9 +3847,9 @@ a.stop-card:hover .stop-go {
     var correct = choice === level.correctService;
     var used = current.attemptsUsed + 1;
     var failed = !correct && used === MAX_ATTEMPTS;
-    // Uma etapa não concluída nunca soma pontos, mesmo nos níveis que valem 150 ou 200.
-    // Regra: acertou = 100 pontos; errou todas as 3 tentativas = 0. Sem desconto por tentativa.
-    var score = correct ? 100 : 0;
+    // Cada erro reduz 25 pontos. O acerto ainda pontua na última tentativa:
+    // 1ª tentativa: 100; 2ª: 75; 3ª: 50; três erros: 0.
+    var score = correct ? Math.max(0, 100 - (used - 1) * ERROR_PENALTY) : 0;
     return withLevel(progress, level.id, Object.assign({}, current, {
       attemptsUsed: used,
       attemptsRemaining: Math.max(0, MAX_ATTEMPTS - used),
@@ -3902,7 +3920,7 @@ a.stop-card:hover .stop-go {
       var used = num(raw.attemptsUsed, raw.completed ? 1 : 0, MAX_ATTEMPTS);
       var completed = raw.completed === true;
       var failed = !completed && (raw.failed === true || used === MAX_ATTEMPTS);
-      var score = failed ? 0 : num(raw.scoreEarned, num(raw.bestScore, max, max), max);
+      var score = failed ? 0 : num(raw.scoreEarned, num(raw.bestScore, completed ? max : 0, max), max);
       var item = {
         attemptsUsed: used,
         attemptsRemaining: failed ? 0 : MAX_ATTEMPTS - used,
@@ -4454,8 +4472,9 @@ a.stop-card:hover .stop-go {
           '<div class="ch-stat ch-stat-main"><span class="ch-stat-label">Sua pontuação</span><strong class="ch-stat-value">' + sv.scoreEarned +
           ' <small>/ ' + level.maxScore + '</small></strong><span class="ch-stat-note">Pontos obtidos de ' + level.maxScore + " possíveis</span></div>" +
           '<div class="ch-stat"><span class="ch-stat-label">Tentativas usadas</span><strong class="ch-stat-value">' + sv.attemptsUsed + '/' + P.MAX_ATTEMPTS + "</strong></div></div>" +
-          '<div class="ch-result-actions">' + nextAction +
-          '<a class="pr-btn" href="praticando.html">Voltar para os desafios</a></div></section>';
+          '<div class="ch-result-actions">' +
+          '<a class="pr-btn" href="praticando.html">Voltar para os desafios</a>' + nextAction +
+          '</div></section>';
       }
 
       var items = level.availableServices.map(function (id) {
@@ -4481,7 +4500,7 @@ a.stop-card:hover .stop-go {
         '<section class="ch-question" aria-labelledby="ch-question-title"><h2 class="ch-label" id="ch-question-title">Pergunta</h2><p class="ch-question-text">' + esc(parts.question) + "</p></section>" +
         correction +
         '<section class="ch-options" aria-labelledby="ch-options-title"><div class="ch-options-head"><h2 id="ch-options-title">' + (resolved ? "Serviço principal" : "Escolha o serviço") +
-        '</h2><p>Desafio ' + level.id + " · " + esc(level.concept) + '</p></div><ul class="ch-option-list">' + items + "</ul></section>" +
+        '</h2><p>Desafio ' + level.id + " · " + esc(level.concept) + '</p><p class="ch-score-rules">Pontuação: 100 pts na 1ª tentativa · 75 pts na 2ª · 50 pts na 3ª · 0 pts se errar as 3.</p></div><ul class="ch-option-list">' + items + "</ul></section>" +
         '<section class="ch-flow" aria-label="Fluxo do cenário"><div class="pr-flow ' + flowState + '">' + flow + token + "</div></section>" +
         feedback + tip + confirm +
         (resolved ? resultHtml : '<div class="pr-actions">' + actions + "</div>") +

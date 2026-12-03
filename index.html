@@ -1394,6 +1394,18 @@ dialog.alert-dialog::backdrop { background: rgb(0 0 0 / .8); animation: fadeIn 1
   border-left: 3px dashed var(--primary);
   opacity: 0.5;
 }
+/* O trecho que sai de um desafio concluído acompanha o estado verde do card. */
+.stop-done::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: calc(50% + 1.3rem);
+  bottom: -0.6rem;
+  transform: translateX(-50%);
+  border-left: 3px dashed var(--success);
+  opacity: 0.8;
+}
 .stop {
   position: relative;
   display: flex;
@@ -2997,7 +3009,7 @@ img, svg, video { max-width: 100%; }
     var base = baseScore == null ? 100 : baseScore;
     return Math.max(
       0,
-      base - Math.max(0, Math.floor(attempt)) * ERROR_PENALTY - Math.max(0, hintsUsed) * HINT_PENALTY
+      base - Math.max(0, Math.floor(attempt) - 1) * ERROR_PENALTY - Math.max(0, hintsUsed) * HINT_PENALTY
     );
   }
 
@@ -3011,8 +3023,8 @@ img, svg, video { max-width: 100%; }
       completed: false,
       failed: false,
       correctionCompleted: false,
-      scoreEarned: score,
-      bestScore: score,
+      scoreEarned: 0,
+      bestScore: 0,
       wrongChoices: []
     };
   }
@@ -3052,9 +3064,9 @@ img, svg, video { max-width: 100%; }
     var correct = choice === level.correctService;
     var used = current.attemptsUsed + 1;
     var failed = !correct && used === MAX_ATTEMPTS;
-    // Uma etapa não concluída nunca soma pontos, mesmo nos níveis que valem 150 ou 200.
-    // Regra: acertou = 100 pontos; errou todas as 3 tentativas = 0. Sem desconto por tentativa.
-    var score = correct ? 100 : 0;
+    // Cada erro reduz 25 pontos. O acerto ainda pontua na última tentativa:
+    // 1ª tentativa: 100; 2ª: 75; 3ª: 50; três erros: 0.
+    var score = correct ? Math.max(0, 100 - (used - 1) * ERROR_PENALTY) : 0;
     return withLevel(progress, level.id, Object.assign({}, current, {
       attemptsUsed: used,
       attemptsRemaining: Math.max(0, MAX_ATTEMPTS - used),
@@ -3125,7 +3137,7 @@ img, svg, video { max-width: 100%; }
       var used = num(raw.attemptsUsed, raw.completed ? 1 : 0, MAX_ATTEMPTS);
       var completed = raw.completed === true;
       var failed = !completed && (raw.failed === true || used === MAX_ATTEMPTS);
-      var score = failed ? 0 : num(raw.scoreEarned, num(raw.bestScore, max, max), max);
+      var score = failed ? 0 : num(raw.scoreEarned, num(raw.bestScore, completed ? max : 0, max), max);
       var item = {
         attemptsUsed: used,
         attemptsRemaining: failed ? 0 : MAX_ATTEMPTS - used,
