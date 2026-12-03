@@ -32,6 +32,10 @@
   /* src: url("sora-local.ttf") format("truetype"); */
 }
 
+
+/* Linha da trilha: trecho de desafio concluído fica totalmente verde e alinhado. */
+.trail-group > ol::before{transform:translateX(-50%);}
+.stop-done::after{top:0 !important;bottom:0 !important;border-left:3px solid var(--success) !important;opacity:1 !important;}
 </style>
   <style>
 /* Tokens de design extraídos de src/styles.css (:root e .dark). */

@@ -2574,6 +2574,10 @@ img, svg, video { max-width: 100%; }
   margin-top: .8rem;
 }
 
+
+/* Linha da trilha: trecho de desafio concluído fica totalmente verde e alinhado. */
+.trail-group > ol::before{transform:translateX(-50%);}
+.stop-done::after{top:0 !important;bottom:0 !important;border-left:3px solid var(--success) !important;opacity:1 !important;}
 </style><style>
 body{margin:0;min-height:100vh;background:#eef3fb;font-family:Arial,sans-serif;padding:40px;box-sizing:border-box}
 .preview{max-width:1120px;margin:0 auto;background:rgba(255,255,255,.55);padding:28px;border-radius:24px}

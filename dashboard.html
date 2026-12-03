@@ -28,10 +28,17 @@
 /* Dashboard independente: ocupa a viewport sem cortar o conteúdo. */
 html,body{min-height:100%;overflow-x:hidden}body{min-height:100vh}.page{min-height:100vh;width:min(100% - 56px,1540px);padding:24px 0 22px;display:flex;flex-direction:column}.topbar{margin-bottom:18px}.hero{margin-bottom:18px}.hero h1{font-size:clamp(28px,3vw,40px)}.metrics{margin-bottom:14px}.dashboard-row{flex:1;min-height:0}.dashboard-row .card{padding:19px}.ranking-card .rank-spot strong{font-size:14px}.ranking-card .rank-spot small{font-size:10px}.mini-podium{height:245px}.data-fill{background:linear-gradient(90deg,#d86a2e,#bd5b22)}.beginner-fill{background:linear-gradient(90deg,#d99c27,#b7791f)}.explorer-fill{background:linear-gradient(90deg,#3b91bd,#1682b5)}.senior-fill{background:linear-gradient(90deg,#7651d2,#a486f1)}.apprentice-fill{background:linear-gradient(90deg,#8f9fb5,#bac6d7)}.senior-medal{background:#eee8ff;color:#7651d2}.apprentice-medal{background:#edf1f7;color:#607895}.data-medal{background:#fff0e4;color:#bd5b22}.beginner-medal{background:#fff4d8;color:#b7791f}.explorer-medal{background:#e5f6fd;color:#1682b5}.footer-note{margin-top:12px}@media(max-width:1100px){.page{width:min(100% - 32px,850px);padding-top:18px}.dashboard-row{grid-template-columns:1fr 1fr}.ranking-card{grid-column:1/-1}.ranking-card .mini-podium{max-width:530px;margin:0 auto}}@media(max-width:700px){.page{width:calc(100% - 24px);padding-bottom:14px}.topbar{grid-template-columns:1fr auto;gap:12px}.aws-center{grid-column:1/-1;grid-row:1;justify-self:center}.brand{grid-column:1;grid-row:1}.teacher-info{grid-column:2;grid-row:1}.hero{align-items:start}.hero-badge{align-self:stretch;justify-content:center}.metrics{grid-template-columns:1fr 1fr}.dashboard-row{grid-template-columns:1fr}.ranking-card{grid-column:auto}.card-head{gap:8px}.card-head h2{font-size:15px}.rank-bar-label{font-size:10px}}
 @media(max-height:800px) and (min-width:1101px){.page{padding-top:14px;padding-bottom:12px}.topbar{margin-bottom:10px}.hero{margin-bottom:10px}.metrics{margin-bottom:10px}.metric{padding:14px 16px}.metric strong{font-size:29px}.dashboard-row .card{padding:15px}.rank-bars{margin-top:16px}.rank-bar-row{margin:13px 0}.pie-wrap{margin-top:8px;gap:11px}.pie{width:125px;height:125px}.mini-podium{height:195px}.footer-note{display:none}}
+</style><style>
+/* Cabe em uma tela, sem rolagem, e nomes do ranking maiores. */
+@media(min-width:1101px){html,body{height:100%;overflow:hidden}.page{height:100vh;min-height:0;padding:16px 0 14px}.topbar{margin-bottom:10px}.hero{margin-bottom:10px}.hero h1{font-size:clamp(24px,2.4vw,34px)}.metrics{margin-bottom:12px}.metric{padding:14px 18px}.metric strong{font-size:clamp(24px,3.2vh,32px);margin-top:6px}.dashboard-row{flex:1;min-height:0}.dashboard-row .card{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:16px}.rank-bars{margin-top:10px;flex:1;display:flex;flex-direction:column;justify-content:space-around}.rank-bar-row{margin:0}.rank-bar-label{margin-bottom:5px}.rank-bar-row>small{margin-top:2px}.rank-bars{min-height:0;justify-content:space-evenly}.hero h1{font-size:clamp(22px,2.1vw,30px)!important}.metric strong{font-size:clamp(22px,3vh,30px)!important}.rank-total,.status-note{margin-top:10px;padding-top:10px}.pie-wrap{flex:1;justify-content:center;margin-top:6px;gap:14px}.pie{width:clamp(110px,18vh,157px);height:clamp(110px,18vh,157px)}.ranking-card .mini-podium{flex:1;height:auto;min-height:0;padding-top:34px}.block-1{height:clamp(60px,13vh,107px)}.block-2{height:clamp(42px,9vh,74px)}.block-3{height:clamp(30px,6.5vh,55px)}.ranking-rule{margin-top:10px}}
+.topbar{grid-template-columns:1fr auto 1fr}
+.ranking-card .rank-spot strong{font-size:clamp(16px,1.35vw,22px);white-space:normal;line-height:1.15;word-break:break-word;font-weight:850}
+.ranking-card .rank-spot small{font-size:12px}
+.ranking-card .spot-place{font-size:13px}
 </style></head>
 <body>
 <main class="page">
-<header class="topbar"><div class="brand"><div class="brand-mark">◆</div><span>G2 Nuvem</span></div><div class="aws-center"><img src="aws-logo-local.svg" alt="AWS"></div><div class="teacher-info"><strong>GRUPO 02</strong><span>Professora Patricia Souza</span></div></header>
+<header class="topbar"><div class="brand"><div class="brand-mark">◆</div><span>G2 Nuvem</span></div><div class="aws-center"><img src="aws-logo-local.svg" alt="AWS"></div></header>
 <section class="hero"><div><h1>Painel da apresentação</h1></div></section>
 <section class="metrics"><article class="metric blue"><div class="metric-top"><span>Alunos que acessaram os desafios</span><span class="metric-icon">✓</span></div><strong id="metric-accessed-challenges">0</strong><small id="metric-accessed-challenges-note">participantes</small></article><article class="metric orange"><div class="metric-top"><span>Em andamento</span><span class="metric-icon">◷</span></div><strong id="metric-in-progress">0</strong><small>Estão realizando desafios</small></article><article class="metric green"><div class="metric-top"><span>Alunos que finalizaram</span><span class="metric-icon">↗</span></div><strong id="metric-completed">0</strong><small id="metric-completed-note">participantes</small></article><article class="metric purple"><div class="metric-top"><span>Acerto da equipe</span><span class="metric-icon">◉</span></div><strong id="metric-accuracy">0%</strong><small>precisão média nos desafios</small></article></section>
 <section class="dashboard-row">
@@ -45,7 +52,7 @@ html,body{min-height:100%;overflow-x:hidden}body{min-height:100vh}.page{min-heig
 <script>
 /* Atualização ao vivo via Google Apps Script/JSONP. */
 const SHEET_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxQ-tote7D_bsG5ceyytkDArZFMt50X55v0bg5DgbBIcMPh5q3W91oL11CzgmaAQZJo/exec';
-const DASHBOARD_REFRESH_MS = 3000;
+const DASHBOARD_REFRESH_MS = 1000;
 function formatPoints(value) { return Number(value || 0).toLocaleString('pt-BR'); }
 function pct(value, total) { return total ? Math.round((value / total) * 100) : 0; }
 function setText(id, value) { const el = document.getElementById(id); if (el) el.textContent = value; }
@@ -83,7 +90,7 @@ function refreshDashboard() {
   const old = document.getElementById('sheet-jsonp'); if (old) old.remove();
   const cb = 'g2DashboardCallback' + Date.now();
   const finish = () => { dashboardBusy = false; try { delete window[cb]; } catch (e) { window[cb] = undefined; } const s = document.getElementById('sheet-jsonp'); if (s) s.remove(); clearTimeout(guard); scheduleDashboard(DASHBOARD_REFRESH_MS); };
-  const guard = setTimeout(finish, 12000);
+  const guard = setTimeout(finish, 6000);
   window[cb] = function (data) { applyDashboard(data); finish(); };
   const script = document.createElement('script'); script.id = 'sheet-jsonp';
   script.src = SHEET_ENDPOINT + '?callback=' + cb + '&t=' + Date.now();
