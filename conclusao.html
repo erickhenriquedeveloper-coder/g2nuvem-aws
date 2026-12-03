@@ -3881,12 +3881,12 @@ img, svg, video { max-width: 100%; }
     }
 
     function loadH2C() {
-      if (window.html2canvas) return Promise.resolve(window.html2canvas);
+      if (window.htmlToImage) return Promise.resolve(window.htmlToImage);
       if (window.__h2cPromise) return window.__h2cPromise;
       window.__h2cPromise = new Promise(function (resolve, reject) {
         var sc = document.createElement("script");
-        sc.src = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
-        sc.onload = function () { resolve(window.html2canvas); };
+        sc.src = "https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js";
+        sc.onload = function () { resolve(window.htmlToImage); };
         sc.onerror = function () { window.__h2cPromise = null; reject(new Error("load")); };
         document.head.appendChild(sc);
       });
@@ -3895,12 +3895,12 @@ img, svg, video { max-width: 100%; }
     loadH2C().catch(function () {});
 
     function cardBlob() {
-      return loadH2C().then(function (h2c) {
-        return h2c(card, { backgroundColor: null, scale: 2, useCORS: true, logging: false });
-      }).then(function (canvas) {
-        return new Promise(function (resolve, reject) {
-          canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error("blob")); }, "image/png");
-        });
+      return loadH2C().then(function (lib) {
+        var r = card.getBoundingClientRect();
+        return lib.toBlob(card, { pixelRatio: 2, cacheBust: true, width: Math.ceil(r.width), height: Math.ceil(r.height) });
+      }).then(function (b) {
+        if (!b) throw new Error("blob");
+        return b;
       });
     }
 
